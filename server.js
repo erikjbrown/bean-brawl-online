@@ -5,7 +5,8 @@ const { WebSocketServer } = require("ws");
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, "public");
 const server = http.createServer((req, res) => {
-  const pathname = req.url === "/" ? "/index.html" : decodeURIComponent(req.url.split("?")[0]);
+  const rawPath = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  const pathname = rawPath === "/" ? "/index.html" : rawPath;
   const file = path.resolve(PUBLIC, "." + pathname);
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end("Forbidden"); }
   fs.readFile(file, (err, data) => {
